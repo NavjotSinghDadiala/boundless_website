@@ -130,6 +130,36 @@ export interface DepartmentTeamMember {
   name: string;
 }
 
+/**
+ * Reusable display-only Title Case formatter for team member names.
+ * - Capitalizes the first letter of each word and lowercases the remainder.
+ * - Handles repeated whitespace, hyphens ("jean-luc" -> "Jean-Luc"),
+ *   and apostrophes ("o'connor" -> "O'Connor").
+ * - Never mutates stored Firestore data; intended strictly for UI rendering.
+ */
+export function formatMemberDisplayName(rawName: unknown): string {
+  const cleaned = String(rawName ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (!cleaned) return "";
+
+  return cleaned
+    .split(" ")
+    .map((word) =>
+      word
+        .split(/([-'])/)
+        .map((segment) => {
+          if (segment === "-" || segment === "'" || !segment) return segment;
+          const lower = segment.toLowerCase();
+          return lower.replace(/^([^a-zA-Z]*)([a-zA-Z])/, (_, prefix, firstChar) => {
+            return `${prefix}${firstChar.toUpperCase()}`;
+          });
+        })
+        .join("")
+    )
+    .join(" ");
+}
+
 export interface TeamMemberRecord {
   id: string;
   slug: string;

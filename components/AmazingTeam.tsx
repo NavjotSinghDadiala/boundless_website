@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import MemberAvatar from "./MemberAvatar";
 import Section from "@/components/Section";
-import Footer from "./Footer";
+
 export default function AmazingTeam() {
   const [founders, setFounders] = useState<any[]>([]);
 
@@ -30,14 +30,14 @@ export default function AmazingTeam() {
       sectionHeading="Founding Members"
       headingStyle="text-brown text-3xl"
     >
-      <section className="relative px-6 mb-12 py-8 overflow-visible">
+      <section className="relative px-6 py-8 overflow-visible">
         <div className="max-w-7xl mx-auto">
           <Link
             href="/team-members"
             className="block group"
             style={{ textDecoration: "none" }}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {founders.map((member: any, i) => (
                 <div
                   key={i}
@@ -63,8 +63,6 @@ export default function AmazingTeam() {
             </div>
           </Link>
         </div>
-
-        <Footer />
       </section>
     </Section>
   );

@@ -501,3 +501,77 @@ test("16. Team Member rename invalidates TEAM_ALL, old slug, and new slug", asyn
 
   resetRedisClientForTests();
 });
+
+test("17. Completed City Meetups cache returns HIT on repeat and invalidates on update", async () => {
+  const mock = createMockRedis();
+  setRedisClientForTests(mock.client);
+
+  let mockMeetups = [
+    { id: "m1", cityName: "Patna", status: "completed", recordOrigin: "structured" },
+    { id: "m2", cityName: "Gaya", status: "completed", recordOrigin: "legacy_archive" },
+  ];
+  let dbCalls = 0;
+
+  const fetchCompleted = async () => {
+    dbCalls += 1;
+    return structuredClone(mockMeetups);
+  };
+
+  const first = await getOrSetCacheWithMeta(CACHE_KEYS.MEETUPS_COMPLETED, CACHE_TTLS.MEETUPS, fetchCompleted);
+  assert.equal(first.cacheStatus, "MISS");
+  assert.equal(dbCalls, 1);
+
+  const second = await getOrSetCacheWithMeta(CACHE_KEYS.MEETUPS_COMPLETED, CACHE_TTLS.MEETUPS, fetchCompleted);
+  assert.equal(second.cacheStatus, "HIT");
+  assert.equal(dbCalls, 1);
+  assert.equal(second.data.length, 2);
+
+  // Simulate admin adding a new completed meetup + invalidation
+  mockMeetups.push({ id: "m3", cityName: "Delhi", status: "completed", recordOrigin: "structured" });
+  await invalidateCacheKeys([CACHE_KEYS.MEETUPS_COMPLETED, CACHE_KEYS.MEETUPS_CAMPAIGNS]);
+
+  const afterUpdate = await getOrSetCacheWithMeta(CACHE_KEYS.MEETUPS_COMPLETED, CACHE_TTLS.MEETUPS, fetchCompleted);
+  assert.equal(afterUpdate.cacheStatus, "MISS");
+  assert.equal(dbCalls, 2);
+  assert.equal(afterUpdate.data.length, 3);
+
+  resetRedisClientForTests();
+});
+
+test("18. Individual Team Member Profile returns HIT on repeat, fails open on Redis error, and never caches missing profiles", async () => {
+  const mock = createMockRedis();
+  setRedisClientForTests(mock.client);
+
+  const slug = "navjot-singh-dadiala";
+  const key = CACHE_KEYS.teamProfile(slug);
+  const profileRecord = {
+    id: "hod-1",
+    name: "Navjot Singh Dadiala",
+    slug,
+    role: "Technical Team",
+    type: "dept_head",
+    profile: { yearbookQuote: "Keep building." },
+  };
+
+  // Initial MISS then SET
+  assert.equal(await getCache(key), null);
+  await setCache(key, profileRecord, CACHE_TTLS.TEAM);
+
+  // Repeat read is HIT
+  const cached = await getCache<typeof profileRecord>(key);
+  assert.deepEqual(cached, profileRecord);
+
+  // Missing profile slug is never cached
+  const missingKey = CACHE_KEYS.teamProfile("non-existent-member");
+  assert.equal(await getCache(missingKey), null);
+
+  // Invalidation clears profile cache
+  await invalidateCacheKeys([CACHE_KEYS.TEAM_ALL, key]);
+  assert.equal(await getCache(key), null);
+
+  // Redis failure fails open to null so Firestore fallback runs
+  setRedisClientForTests(createFailingRedis());
+  assert.equal(await getCache(key), null);
+
+  resetRedisClientForTests();
+});

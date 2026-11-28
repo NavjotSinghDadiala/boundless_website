@@ -11,6 +11,7 @@ import CityMeetup from "@/components/cityMeetup";
 import Proud from "@/components/Proud";
 import About from "@/components/About";
 import AmazingTeam from "@/components/AmazingTeam";
+import MountainFooterTransition from "@/components/MountainFooterTransition";
 
 export default function BoundlessTravelSociety() {
   return (
@@ -66,6 +67,9 @@ export default function BoundlessTravelSociety() {
         </div>
         <div id="team">
           <AmazingTeam />
+        </div>
+        <div>
+          <MountainFooterTransition />
         </div>
       </div>
     </>

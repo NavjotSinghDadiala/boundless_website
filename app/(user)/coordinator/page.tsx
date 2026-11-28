@@ -66,6 +66,7 @@ export default function CoordinatorDashboard() {
 
   // Search & tab controls
   const [searchQuery, setSearchQuery] = useState("");
+  const [tripSearchQuery, setTripSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CoordinatorTab>("overview");
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const [importantInfoExpanded, setImportantInfoExpanded] = useState(false);
@@ -151,6 +152,9 @@ export default function CoordinatorDashboard() {
         const trips: TripSummary[] = data.trips || [];
         setAssignedTrips(trips);
         setIsUnauthorizedCoordinator(false);
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("boundless_role_choice", "coordinator");
+        }
         if (trips.length > 0) {
           // If current selection is invalid or empty, default to first trip
           setSelectedTripId((prev) => {
@@ -184,6 +188,8 @@ export default function CoordinatorDashboard() {
     setIsEditingTrip(false);
     setDescriptionExpanded(false);
     setImportantInfoExpanded(false);
+    setSearchQuery("");
+    setApprovedStudents([]);
 
     try {
       const token = await user.getIdToken();
@@ -249,11 +255,16 @@ export default function CoordinatorDashboard() {
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("boundless_role_choice");
+      }
       setIsAuthenticated(false);
       setAssignedTrips([]);
       setTripDetail(null);
       setApprovedStudents([]);
       setConcerns([]);
+      setSearchQuery("");
+      setTripSearchQuery("");
       toast.success("Signed out successfully");
     } catch (e) {
       console.error("Logout error:", e);
@@ -370,15 +381,30 @@ export default function CoordinatorDashboard() {
     }
   };
 
-  // Filtered Approved Students by search query
-  const filteredStudents = useMemo(() => {
-    if (!searchQuery.trim()) return approvedStudents;
-    const q = searchQuery.toLowerCase().trim();
-    return approvedStudents.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        s.phone.replace(/[^0-9]/g, "").includes(q.replace(/[^0-9]/g, ""))
+  // Filtered Assigned Trips for desktop trip search (name, destination, ID)
+  const filteredAssignedTrips = useMemo(() => {
+    const q = tripSearchQuery.trim().toLowerCase();
+    if (!q) return assignedTrips;
+    return assignedTrips.filter(
+      (t) =>
+        String(t.name || "").toLowerCase().includes(q) ||
+        String(t.destination || "").toLowerCase().includes(q) ||
+        String(t.id || "").toLowerCase().includes(q)
     );
+  }, [assignedTrips, tripSearchQuery]);
+
+  // Filtered Approved Students by search query (name or phone — digits-only check guarded against empty string)
+  const filteredStudents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return approvedStudents;
+    const digitsOnly = q.replace(/[^0-9]/g, "");
+    return approvedStudents.filter((s) => {
+      const nameMatch = String(s.name || "").toLowerCase().includes(q);
+      const phoneMatch =
+        digitsOnly.length > 0 &&
+        String(s.phone || "").replace(/[^0-9]/g, "").includes(digitsOnly);
+      return nameMatch || phoneMatch;
+    });
   }, [approvedStudents, searchQuery]);
 
   // Loading initial authentication state
@@ -547,6 +573,11 @@ export default function CoordinatorDashboard() {
             <Link
               href="/my-trips"
               id="coordinator-switch-traveller-btn"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("boundless_role_choice", "traveller");
+                }
+              }}
               className="bg-[#FFE878] hover:bg-[#FCE16D] text-[#3B001B] border border-[#3B001B]/20 px-3 py-1.5 rounded-lg text-xs font-bold font-oswald uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
             >
               <span>✈</span>
@@ -586,20 +617,54 @@ export default function CoordinatorDashboard() {
         ) : (
           /* Desktop Assigned Trips Bar (Mobile uses Searchable Trip Switcher Bottom Sheet) */
           <div className="hidden md:block mb-6">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2">
                 <CompassIcon className="w-4 h-4 text-[#5B1313]" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#5B1313]">
                   My Assigned Trips
                 </h2>
+                <span className="text-xs font-medium text-stone-500">
+                  ({filteredAssignedTrips.length} of {assignedTrips.length})
+                </span>
               </div>
-              <span className="text-xs font-medium text-stone-500">
-                {assignedTrips.length} {assignedTrips.length === 1 ? "Trip" : "Trips"} Assigned
-              </span>
+              {assignedTrips.length > 1 && (
+                <div className="relative w-64">
+                  <SearchIcon className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Search assigned trips..."
+                    value={tripSearchQuery}
+                    onChange={(e) => setTripSearchQuery(e.target.value)}
+                    className="w-full pl-8 pr-8 py-1.5 border border-stone-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[#5B1313]/30 focus:border-[#5B1313]"
+                  />
+                  {tripSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setTripSearchQuery("")}
+                      aria-label="Clear assigned trip search"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                    >
+                      <XIcon className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
+            {filteredAssignedTrips.length === 0 ? (
+              <div className="bg-white border border-[#E2D9CE] rounded-xl px-4 py-3 text-xs text-stone-500 flex items-center justify-between">
+                <span>No assigned trips match &ldquo;{tripSearchQuery.trim()}&rdquo;.</span>
+                <button
+                  type="button"
+                  onClick={() => setTripSearchQuery("")}
+                  className="text-[#5B1313] font-semibold underline cursor-pointer"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : (
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
-              {assignedTrips.map((trip) => {
+              {filteredAssignedTrips.map((trip) => {
                 const isSelected = trip.id === selectedTripId;
                 return (
                   <button
@@ -628,6 +693,7 @@ export default function CoordinatorDashboard() {
                 );
               })}
             </div>
+            )}
           </div>
         )}
 

@@ -56,6 +56,7 @@ interface Trip {
   finalRosterSaved?: boolean;
   isCompleted?: boolean;
   description?: string;
+  destination?: string;
   form?: { fields: any[] };
   fee?: number;
   consentFormTemplateUrl?: string;
@@ -2409,17 +2410,47 @@ export default function SubmissionsPage() {
                     <SearchIcon className="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
-                      placeholder="Search trip..."
+                      placeholder="Search trip by name, destination, or ID..."
                       value={tripSearch}
                       onChange={(e) => setTripSearch(e.target.value)}
-                      className="w-full min-h-[48px] pl-11 pr-4 py-2.5 text-base border border-stone-200 rounded-xl bg-stone-50/50 focus:outline-none focus:ring-2 focus:ring-[#3B001B]/20 focus:border-[#3B001B]"
+                      className="w-full min-h-[48px] pl-11 pr-10 py-2.5 text-base border border-stone-200 rounded-xl bg-stone-50/50 focus:outline-none focus:ring-2 focus:ring-[#3B001B]/20 focus:border-[#3B001B]"
                     />
+                    {tripSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setTripSearch("")}
+                        aria-label="Clear trip search"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-stone-400 hover:text-stone-700"
+                      >
+                        <XIcon className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 </DrawerHeader>
                 <div className="overflow-y-auto p-3 space-y-1.5">
-                  {trips
-                    .filter((t) => t.name.toLowerCase().includes(tripSearch.toLowerCase()))
-                    .map((t) => (
+                  {(() => {
+                    const q = tripSearch.trim().toLowerCase();
+                    const matchedTrips = q
+                      ? trips.filter(
+                          (t) =>
+                            String(t.name || "").toLowerCase().includes(q) ||
+                            String(t.destination || "").toLowerCase().includes(q) ||
+                            String(t.id || "").toLowerCase().includes(q)
+                        )
+                      : trips;
+
+                    if (matchedTrips.length === 0) {
+                      return (
+                        <div className="py-10 text-center text-stone-500">
+                          <p className="text-sm font-semibold text-stone-700">No trips found</p>
+                          <p className="text-xs text-stone-500 mt-1">
+                            Try a different trip name, destination, or ID.
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    return matchedTrips.map((t) => (
                       <button
                         key={t.id}
                         type="button"
@@ -2450,7 +2481,8 @@ export default function SubmissionsPage() {
                         </span>
                         {t.id === selectedTripId && <CheckIcon className="w-5 h-5 shrink-0" />}
                       </button>
-                    ))}
+                    ));
+                  })()}
                 </div>
               </DrawerContent>
             </Drawer>
@@ -2480,16 +2512,36 @@ export default function SubmissionsPage() {
                     <input
                       autoFocus
                       type="text"
-                      placeholder="Search trip..."
+                      placeholder="Search trip by name, destination, or ID..."
                       value={tripSearch}
                       onChange={(e) => setTripSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setTripDropdownOpen(false);
+                      }}
                       className="w-full px-2 py-1.5 text-sm border border-border rounded outline-none focus:border-primary bg-background"
                     />
                   </div>
                   <div className="max-h-56 overflow-y-auto">
-                    {trips
-                      .filter((t) => t.name.toLowerCase().includes(tripSearch.toLowerCase()))
-                      .map((t) => (
+                    {(() => {
+                      const q = tripSearch.trim().toLowerCase();
+                      const matchedTrips = q
+                        ? trips.filter(
+                            (t) =>
+                              String(t.name || "").toLowerCase().includes(q) ||
+                              String(t.destination || "").toLowerCase().includes(q) ||
+                              String(t.id || "").toLowerCase().includes(q)
+                          )
+                        : trips;
+
+                      if (matchedTrips.length === 0) {
+                        return (
+                          <p className="px-3 py-3 text-xs text-muted-foreground italic">
+                            No trips found
+                          </p>
+                        );
+                      }
+
+                      return matchedTrips.map((t) => (
                         <button
                           key={t.id}
                           type="button"
@@ -2509,10 +2561,8 @@ export default function SubmissionsPage() {
                             </span>
                           )}
                         </button>
-                      ))}
-                    {trips.filter((t) => t.name.toLowerCase().includes(tripSearch.toLowerCase())).length === 0 && (
-                      <p className="px-3 py-3 text-xs text-muted-foreground italic">No trips found</p>
-                    )}
+                      ));
+                    })()}
                   </div>
                 </div>
               )}

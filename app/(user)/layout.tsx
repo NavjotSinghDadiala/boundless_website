@@ -14,9 +14,6 @@ export const metadata: Metadata = {
     images: ["/Logo Bound.png"],
     type: "website",
   },
-  alternates: {
-    canonical: "https://boundless.iitmbs.org/city-meetups"
-  }
 };
 
 export default function UserLayout({

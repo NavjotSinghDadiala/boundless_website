@@ -1,119 +1,115 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
+const SHOW_DELAY_MS = 180;
+const SAFETY_TIMEOUT_MS = 8000;
+
+/**
+ * Lightweight, non-blocking top navigation progress indicator.
+ * - Never blocks initial page load or fast client-side transitions (< 180ms).
+ * - Appears only when an internal navigation genuinely takes longer than 180ms.
+ * - Immediately clears on route change completion or safety timeout.
+ */
 export default function NavigationLoader() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  // Start as loading on mount — covers initial page load / hard refresh
-  const [loading, setLoading] = useState(true);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
 
-  // Clear the initial-load state once the page is hydrated & ready
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 600);
-    return () => clearTimeout(timer);
-  }, []);
+  const showTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Hide on route change complete
+  const clearTimers = () => {
+    if (showTimerRef.current) {
+      clearTimeout(showTimerRef.current);
+      showTimerRef.current = null;
+    }
+    if (safetyTimerRef.current) {
+      clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
+  };
+
+  // Route transition completed — hide immediately with zero minimum duration
   useEffect(() => {
-    setLoading(false);
+    clearTimers();
+    setVisible(false);
   }, [pathname, searchParams]);
 
-  // Manage visibility with fade-out delay
-  useEffect(() => {
-    if (loading) {
-      setVisible(true);
-    } else {
-      const timer = setTimeout(() => setVisible(false), 400);
-      return () => clearTimeout(timer);
-    }
-  }, [loading]);
-
-  // Intercept link clicks
+  // Listen for genuine internal navigation clicks
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (e.defaultPrevented) return;
-      const target = (e.target as HTMLElement).closest("a");
+      // Ignore modified clicks, right/middle clicks, or prevented events
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      const target = (e.target as HTMLElement | null)?.closest("a");
       if (!target) return;
+      if (target.hasAttribute("download")) return;
+
+      const targetAttr = target.getAttribute("target");
+      if (targetAttr && targetAttr !== "_self") return;
+
       const href = target.getAttribute("href");
-      if (!href) return;
-      const pathPart = href.split("?")[0].split("#")[0];
+      if (!href || href.startsWith("#") || href.startsWith("//")) return;
+      if (!href.startsWith("/")) return;
+
+      const [pathAndQuery] = href.split("#");
+      const [pathPart, queryPart = ""] = pathAndQuery.split("?");
+
       const isApiOrAsset =
         pathPart.startsWith("/api/") ||
         pathPart.startsWith("/images/") ||
-        /\.(pdf|png|jpe?g|gif|svg|csv|xlsx?|zip|json)$/i.test(pathPart);
-      const isInternal =
-        href.startsWith("/") &&
-        !href.startsWith("//") &&
-        !target.getAttribute("target") &&
-        !isApiOrAsset;
-      if (isInternal && pathPart !== pathname) {
-        setLoading(true);
+        /\.(pdf|png|jpe?g|webp|gif|svg|csv|xlsx?|zip|json)$/i.test(pathPart);
+      if (isApiOrAsset) return;
+
+      const currentQuery = searchParams?.toString() || "";
+      if (pathPart === pathname && queryPart === currentQuery) {
+        return;
       }
+
+      // Reset timers on repeated clicks
+      clearTimers();
+
+      // Only reveal subtle progress bar if navigation takes > 180ms
+      showTimerRef.current = setTimeout(() => {
+        setVisible(true);
+        safetyTimerRef.current = setTimeout(() => {
+          setVisible(false);
+        }, SAFETY_TIMEOUT_MS);
+      }, SHOW_DELAY_MS);
     };
-    document.addEventListener("click", handleClick);
-    return () => document.removeEventListener("click", handleClick);
-  }, [pathname]);
+
+    document.addEventListener("click", handleClick, { capture: true });
+    return () => {
+      document.removeEventListener("click", handleClick, { capture: true });
+      clearTimers();
+    };
+  }, [pathname, searchParams]);
 
   if (!visible) return null;
 
   return (
     <div
-      className={`fixed inset-0 z-[99999] flex items-center justify-center pointer-events-none transition-opacity duration-500 ${
-        loading ? "opacity-100" : "opacity-0"
-      }`}
+      role="progressbar"
+      aria-label="Page loading"
+      className="fixed top-0 left-0 right-0 z-[99999] h-[3px] pointer-events-none overflow-hidden bg-[#3B001B]/10"
     >
-      {/* Multi-ring aesthetic spinner — dark red rings */}
-      <div className="relative flex items-center justify-center">
-        {/* Outermost faint pulse ring */}
-        <div
-          className="absolute w-44 h-44 rounded-full animate-pulse"
-          style={{ border: "1px solid #3B001B22" }}
-        />
-
-        {/* Outer ring — slow counter-clockwise */}
-        <div
-          className="absolute w-28 h-28 rounded-full"
-          style={{
-            border: "3px solid transparent",
-            borderTopColor: "#3B001B",
-            borderRightColor: "#3B001B44",
-            filter: "drop-shadow(0 0 6px #3B001B88)",
-            animation: "spin-reverse 1.4s linear infinite",
-          }}
-        />
-
-        {/* Mid ring — clockwise */}
-        <div
-          className="absolute w-20 h-20 rounded-full"
-          style={{
-            border: "2.5px solid transparent",
-            borderTopColor: "#5C0028",
-            borderLeftColor: "#5C002855",
-            filter: "drop-shadow(0 0 4px #5C002866)",
-            animation: "spin 1s linear infinite",
-          }}
-        />
-
-        {/* Inner ring — counter-clockwise, faster */}
-        <div
-          className="absolute w-11 h-11 rounded-full"
-          style={{
-            border: "2px solid transparent",
-            borderTopColor: "#3B001BCC",
-            filter: "drop-shadow(0 0 3px #3B001B77)",
-            animation: "spin-reverse 0.7s linear infinite",
-          }}
-        />
-
-        {/* Center dot */}
-        <div
-          className="w-3 h-3 rounded-full bg-[#3B001B]"
-          style={{ boxShadow: "0 0 10px 4px #3B001B88" }}
-        />
-      </div>
+      <div
+        className="h-full w-2/3 rounded-r-full bg-gradient-to-r from-[#3B001B] via-[#8B1E3F] to-[#FFE878] animate-pulse"
+        style={{
+          boxShadow: "0 0 8px rgba(59, 0, 27, 0.35)",
+        }}
+      />
     </div>
   );
 }
