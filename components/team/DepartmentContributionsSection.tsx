@@ -52,17 +52,17 @@ function DepartmentChapterBody({
   return (
     <div className="space-y-10">
       {/* Chapter Heading Strip */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-[#3B001B]/15 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-white/15 pb-5">
         <div>
-          <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#6d1a2c] mb-1">
+          <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#E0B866] mb-1">
             Department {String(chapterNumber).padStart(2, "0")}
           </div>
-          <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-[#1c1015]">
+          <h3 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-[#FFF9ED]">
             {section.departmentLabel}
           </h3>
         </div>
         {meta.tagline && (
-          <p className="text-sm text-stone-600 max-w-md sm:text-right">
+          <p className="text-sm text-stone-300 max-w-md sm:text-right">
             {meta.tagline}
           </p>
         )}
@@ -77,20 +77,20 @@ function DepartmentChapterBody({
               : statItems.length >= 3
               ? "sm:grid-cols-3"
               : ""
-          } divide-y sm:divide-y-0 sm:divide-x divide-[#3B001B]/15 border-y border-[#3B001B]/15 bg-[#FBF2DF]/70 rounded-2xl overflow-hidden`}
+          } divide-y sm:divide-y-0 sm:divide-x divide-white/15 border-y border-white/15 bg-white/[0.04] rounded-2xl overflow-hidden`}
         >
           {statItems.map((item) => {
             const { headline, detail } = splitLeadingStat(item.value);
             return (
               <div key={item.key} className="p-5 sm:p-6 space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6d1a2c]/80">
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E0B866]/80">
                   {item.label}
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-[#3B001B] tracking-tight leading-snug">
+                <div className="text-2xl sm:text-3xl font-black text-[#E0B866] tracking-tight leading-snug">
                   {headline}
                 </div>
                 {detail && (
-                  <p className="text-sm text-stone-700 leading-relaxed pt-1">
+                  <p className="text-sm text-stone-300 leading-relaxed pt-1">
                     {detail}
                   </p>
                 )}
@@ -105,14 +105,14 @@ function DepartmentChapterBody({
         <div className="flex flex-col sm:flex-row flex-wrap gap-6 py-2">
           {tagItems.map((item) => (
             <div key={item.key} className="space-y-2">
-              <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#6d1a2c]/80">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#E0B866]/80">
                 {item.label}
               </div>
               <div className="flex flex-wrap gap-2">
                 {splitTags(item.value).map((tag, idx) => (
                   <span
                     key={`${tag}-${idx}`}
-                    className="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#3B001B] text-[#FFF9ED]"
+                    className="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-[#3B001B] text-[#FFF9ED] border border-[#E0B866]/25"
                   >
                     {tag}
                   </span>
@@ -129,13 +129,13 @@ function DepartmentChapterBody({
           {highlightItems.map((item: ProfileContributionItem) => (
             <div
               key={item.key}
-              className="relative pl-6 sm:pl-8 py-4 pr-5 rounded-r-2xl border-l-4 border-[#3B001B] bg-gradient-to-r from-[#3B001B]/[0.06] to-transparent"
+              className="relative pl-6 sm:pl-8 py-4 pr-5 rounded-r-2xl border-l-4 border-[#E0B866] bg-gradient-to-r from-[#E0B866]/[0.08] to-transparent"
             >
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#6d1a2c] mb-2">
-                <Award className="w-4 h-4 text-amber-700" />
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#E0B866] mb-2">
+                <Award className="w-4 h-4 text-[#E0B866]" />
                 <span>{item.label}</span>
               </div>
-              <p className="text-lg sm:text-xl font-bold text-[#1c1015] leading-relaxed whitespace-pre-line">
+              <p className="text-lg sm:text-xl font-bold text-[#FFF9ED] leading-relaxed whitespace-pre-line">
                 {item.value}
               </p>
             </div>
@@ -145,19 +145,19 @@ function DepartmentChapterBody({
 
       {/* 4. Magazine Q&A Blocks (Narratives — generous spacing, asymmetric 2-col layout) */}
       {narrativeItems.length > 0 && (
-        <div className="divide-y divide-[#3B001B]/10">
+        <div className="divide-y divide-white/10">
           {narrativeItems.map((item) => (
             <div
               key={item.key}
               className="py-6 first:pt-2 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-start"
             >
               <div className="md:col-span-4">
-                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#6d1a2c]">
+                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em] text-[#E0B866]">
                   {item.label}
                 </h4>
               </div>
               <div className="md:col-span-8">
-                <p className="text-base sm:text-[1.0625rem] leading-[1.75] text-[#2a1a20] whitespace-pre-line">
+                <p className="text-base sm:text-[1.0625rem] leading-[1.75] text-[#E8DDD0] whitespace-pre-line">
                   {item.value}
                 </p>
               </div>
@@ -198,9 +198,9 @@ export default function DepartmentContributionsSection({
       {/* Multi-department switcher bar (only shown when member worked across 2+ departments) */}
       {isMultiDepartment && (
         <EditorialReveal className="mb-10">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#3B001B]/10">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#6d1a2c]">
-              <Layers className="w-4 h-4 text-amber-700" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#E0B866]">
+              <Layers className="w-4 h-4 text-[#E0B866]" />
               <span>Multi-Department Contributions ({sections.length})</span>
             </div>
 
@@ -210,8 +210,8 @@ export default function DepartmentContributionsSection({
                 onClick={() => setSelectedDept("all")}
                 className={`min-h-[42px] px-4 rounded-full text-sm font-semibold transition-colors ${
                   selectedDept === "all"
-                    ? "bg-[#3B001B] text-[#FFF9ED]"
-                    : "bg-[#3B001B]/8 text-[#3B001B] hover:bg-[#3B001B]/15"
+                    ? "bg-[#3B001B] text-[#FFF9ED] border border-[#E0B866]/25"
+                    : "bg-white/[0.06] text-[#FFF9ED] hover:bg-white/10"
                 }`}
               >
                 All Chapters
@@ -223,8 +223,8 @@ export default function DepartmentContributionsSection({
                   onClick={() => setSelectedDept(sec.departmentKey)}
                   className={`min-h-[42px] px-4 rounded-full text-sm font-semibold transition-colors ${
                     selectedDept === sec.departmentKey
-                      ? "bg-[#3B001B] text-[#FFF9ED]"
-                      : "bg-[#3B001B]/8 text-[#3B001B] hover:bg-[#3B001B]/15"
+                      ? "bg-[#3B001B] text-[#FFF9ED] border border-[#E0B866]/25"
+                      : "bg-white/[0.06] text-[#FFF9ED] hover:bg-white/10"
                   }`}
                 >
                   {sec.departmentLabel}

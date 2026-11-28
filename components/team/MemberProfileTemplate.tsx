@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Compass } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   formatMemberDisplayName,
   type TeamMemberRecord,
@@ -48,26 +48,28 @@ export default function MemberProfileTemplate({
     <ProfileMotionRoot>
       <ReadingProgressRail />
 
-      <article className="min-h-screen bg-[#FFF9ED] text-[#1c1015]">
+      <article className="min-h-screen bg-[#0F0A0C] text-[#FFF9ED]">
         {/* 1. Split Editorial Hero */}
         <ProfileHeroSection member={member} />
 
-        {/* 2. Extended Dossier Chapters OR Graceful Basic Profile */}
-        {hasExtendedProfile ? (
+        {/* 2. Boundless Journey — LinkedIn-style role timeline (always shown, fills empty space gracefully) */}
+        <ProfileJourneySection member={member} />
+
+        {/* 3. Extended Dossier Chapters (only when the member has data for them) */}
+        {hasExtendedProfile && (
           <>
-            {profile && <ProfileJourneySection profile={profile} />}
             <DepartmentContributionsSection sections={sections} />
 
             {/* HOD Assigned Department Team (Exclusive to HODs — never rendered for Council Members) */}
             {hodTeam.length > 0 && (
-              <section className="max-w-6xl mx-auto px-5 sm:px-8 py-12 border-t border-[#3B001B]/10">
+              <section className="max-w-6xl mx-auto px-5 sm:px-8 py-12 border-t border-white/10">
                 <EditorialReveal>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div className="lg:col-span-4 space-y-1.5">
-                      <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#6d1a2c]">
+                      <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#E0B866]">
                         Department Roster
                       </div>
-                      <h2 className="text-2xl sm:text-3xl font-black text-[#1c1015]">
+                      <h2 className="text-2xl sm:text-3xl font-black text-[#FFF9ED]">
                         Department Team
                       </h2>
                     </div>
@@ -75,7 +77,7 @@ export default function MemberProfileTemplate({
                       {hodTeam.map((tm) => (
                         <span
                           key={tm.id}
-                          className="px-4 py-2 rounded-full text-sm font-semibold bg-[#3B001B]/8 text-[#3B001B] border border-[#3B001B]/15"
+                          className="px-4 py-2 rounded-full text-sm font-semibold bg-white/[0.06] text-[#FFF9ED] border border-white/15"
                         >
                           {formatMemberDisplayName(tm.name)}
                         </span>
@@ -87,42 +89,18 @@ export default function MemberProfileTemplate({
             )}
 
             <ProfileExtracurricularSection activities={extracurricularActivities} />
-            <div className="max-w-6xl mx-auto px-5 sm:px-8 pb-16 pt-6 border-t border-[#3B001B]/10 flex justify-center sm:justify-start">
-              <Link
-                href="/team-members"
-                className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-[#3B001B] hover:bg-[#520026] text-[#FFF9ED] text-sm font-bold transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Explore All Team Members</span>
-              </Link>
-            </div>
           </>
-        ) : (
-          <section className="max-w-4xl mx-auto px-5 sm:px-8 py-16 md:py-24 text-center space-y-6">
-            <EditorialReveal>
-              <div className="w-12 h-12 rounded-2xl bg-[#3B001B]/8 text-[#3B001B] flex items-center justify-center mx-auto mb-4">
-                <Compass className="w-6 h-6" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#1c1015]">
-                {member.name} — {member.role}
-              </h2>
-              <p className="text-base text-stone-600 max-w-xl mx-auto leading-relaxed mt-3">
-                {member.term
-                  ? `Served as ${member.role} during the ${member.term} tenure of Boundless Travel Society, IIT Madras BS.`
-                  : `Core member of Boundless Travel Society, IIT Madras BS.`}
-              </p>
-              <div className="pt-6">
-                <Link
-                  href="/team-members"
-                  className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-[#3B001B] hover:bg-[#520026] text-[#FFF9ED] text-sm font-bold transition-colors"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Explore All Team Members</span>
-                </Link>
-              </div>
-            </EditorialReveal>
-          </section>
         )}
+
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 pb-16 pt-6 border-t border-white/10 flex justify-center sm:justify-start">
+          <Link
+            href="/team-members"
+            className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-[#3B001B] hover:bg-[#520026] border border-[#E0B866]/25 text-[#FFF9ED] text-sm font-bold transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Explore All Team Members</span>
+          </Link>
+        </div>
       </article>
     </ProfileMotionRoot>
   );

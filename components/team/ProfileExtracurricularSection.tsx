@@ -21,19 +21,19 @@ export default function ProfileExtracurricularSection({
   if (!activities || activities.length === 0) return null;
 
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 py-14 md:py-20 border-t border-[#3B001B]/10">
+    <section className="max-w-6xl mx-auto px-5 sm:px-8 py-14 md:py-20 border-t border-white/10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         {/* Left Editorial Section Header */}
         <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-3">
           <EditorialReveal>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#6d1a2c] mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#E0B866] mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#E0B866]" />
               <span>Outside the Society</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#1c1015] leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#FFF9ED] leading-tight">
               Beyond IITM BS
             </h2>
-            <p className="text-sm sm:text-base text-stone-600 leading-relaxed pt-1">
+            <p className="text-sm sm:text-base text-stone-300 leading-relaxed pt-1">
               Clubs, sports, leadership, volunteering, and personal pursuits beyond
               academics.
             </p>
@@ -41,7 +41,7 @@ export default function ProfileExtracurricularSection({
         </div>
 
         {/* Right Editorial Activity Entries */}
-        <div className="lg:col-span-8 divide-y divide-[#3B001B]/12">
+        <div className="lg:col-span-8 divide-y divide-white/10">
           {activities.map((activity, idx) => {
             const imgSrc = activity.image
               ? optimizeMemberImageUrl(activity.image, 700)
@@ -58,22 +58,22 @@ export default function ProfileExtracurricularSection({
                     {(activity.category || activity.year) && (
                       <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.14em]">
                         {activity.category && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#3B001B]/8 text-[#6d1a2c] border border-[#3B001B]/15">
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#E0B866] border border-white/15">
                             {activity.category}
                           </span>
                         )}
                         {activity.year && (
-                          <span className="text-stone-500">{activity.year}</span>
+                          <span className="text-stone-400">{activity.year}</span>
                         )}
                       </div>
                     )}
 
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#1c1015] leading-snug">
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#FFF9ED] leading-snug">
                       {activity.title}
                     </h3>
 
                     {activity.description && (
-                      <p className="text-base leading-[1.7] text-[#2a1a20] whitespace-pre-line">
+                      <p className="text-base leading-[1.7] text-[#E8DDD0] whitespace-pre-line">
                         {activity.description}
                       </p>
                     )}
@@ -84,7 +84,7 @@ export default function ProfileExtracurricularSection({
                           href={activity.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6d1a2c] hover:text-[#3B001B] underline underline-offset-4 transition-colors"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E0B866] hover:text-[#FFF9ED] underline underline-offset-4 transition-colors"
                         >
                           <span>View Details</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -94,7 +94,7 @@ export default function ProfileExtracurricularSection({
                   </div>
 
                   {imgSrc && (
-                    <div className="relative w-full sm:w-44 aspect-[4/3] rounded-2xl overflow-hidden border border-[#3B001B]/12 bg-stone-100 shrink-0">
+                    <div className="relative w-full sm:w-44 aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-[#1A1014] shrink-0">
                       <Image
                         src={imgSrc}
                         alt={activity.title}

@@ -54,7 +54,7 @@ export default function ProfileHeroSection({
     : "";
 
   return (
-    <header className="relative bg-[#3B001B] text-[#FFF9ED] overflow-hidden border-b border-[#E0B866]/25">
+    <header className="relative bg-gradient-to-b from-[#2A0014] via-[#1A0A10] to-[#0F0A0C] text-[#FFF9ED] overflow-hidden border-b border-[#E0B866]/25">
       {/* Subtle archival editorial grid & warm glow (distinct from homepage 3D scene) */}
       <div
         aria-hidden="true"
