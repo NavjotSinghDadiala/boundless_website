@@ -3,7 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
-import type { TeamMemberRecord } from "@/lib/teamProfiles";
+import {
+  formatMemberDisplayName,
+  type TeamMemberRecord,
+} from "@/lib/teamProfiles";
 import {
   EditorialReveal,
   ProfileMotionRoot,
@@ -74,7 +77,7 @@ export default function MemberProfileTemplate({
                           key={tm.id}
                           className="px-4 py-2 rounded-full text-sm font-semibold bg-[#3B001B]/8 text-[#3B001B] border border-[#3B001B]/15"
                         >
-                          {tm.name}
+                          {formatMemberDisplayName(tm.name)}
                         </span>
                       ))}
                     </div>

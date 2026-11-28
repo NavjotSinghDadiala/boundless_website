@@ -41,11 +41,12 @@ export default function TripsPage() {
   }, []);
 
   const filteredTrips = trips.filter((t) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return true;
     return (
-      t.name?.toLowerCase().includes(query) ||
-      t.destination?.toLowerCase().includes(query)
+      String(t.name || "").toLowerCase().includes(query) ||
+      String(t.destination || "").toLowerCase().includes(query) ||
+      String(t.id || "").toLowerCase().includes(query)
     );
   });
 
@@ -74,7 +75,7 @@ export default function TripsPage() {
       <AdminFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        searchPlaceholder="Search trips by name or destination..."
+        searchPlaceholder="Search trips by name, destination, or ID..."
         totalCount={filteredTrips.length}
         totalLabel="trips found"
         onReset={() => setSearchQuery("")}

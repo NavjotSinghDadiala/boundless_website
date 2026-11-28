@@ -76,13 +76,13 @@ export default function New({ members }: { members?: any[] } = {}) {
   }, [members]);
 
   return (
-    <section className="relative py-8 bg-[#FFF9ED] overflow-hidden">
-      <div className="relative z-10">
+    <section className="relative pt-8 pb-14 bg-[#FFF9ED] overflow-x-clip overflow-y-visible">
+      <div className="relative">
         <h2
           ref={(el) => {
             headingRefs.current[0] = el;
           }}
-          className="text-center mb-12 fade-in text-5xl"
+          className="text-center mb-12 fade-in text-5xl pointer-events-none select-none"
           style={{
             fontFamily: "'Oswald', Arial, sans-serif",
             fontWeight: 900,
@@ -97,7 +97,7 @@ export default function New({ members }: { members?: any[] } = {}) {
         {council.length === 0 ? (
           <p className="text-center text-muted-foreground">No council members found for this term.</p>
         ) : (
-          <div className="flex flex-row flex-wrap justify-center gap-x-14 gap-y-5">
+          <div className="flex flex-row flex-wrap justify-center items-start gap-x-10 gap-y-6 px-4 sm:px-6">
             {council.map((member: any, i) => (
               <TeamMemberCard
                 key={member.id || i}
@@ -114,7 +114,7 @@ export default function New({ members }: { members?: any[] } = {}) {
           ref={(el) => {
             deptGroupRefs.current[0] = el;
           }}
-          className="text-center mt-16 mb-12 fade-in"
+          className="text-center mt-16 mb-12 fade-in pointer-events-none select-none"
           style={{
             fontFamily: "'Oswald', Arial, sans-serif",
             fontWeight: 900,
@@ -130,7 +130,7 @@ export default function New({ members }: { members?: any[] } = {}) {
         {deptHeads.length === 0 ? (
           <p className="text-center text-muted-foreground">No department heads found for this term.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-0 gap-y-12 justify-items-center">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 items-start justify-items-center">
             {deptHeads.map((member: any, i) => (
               <TeamMemberCard
                 key={member.id || i}

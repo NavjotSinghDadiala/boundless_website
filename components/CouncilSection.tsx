@@ -2,6 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import TeamMemberCard from "./team/TeamMemberCard";
 
+interface HistoricalTermGroup {
+  term: string;
+  council: any[];
+  deptHeads: any[];
+}
+
 function useFadeInOnScroll(deps: any[] = []) {
   const refs = useRef<(HTMLElement | null)[]>([]);
   useEffect(() => {
@@ -24,13 +30,9 @@ function useFadeInOnScroll(deps: any[] = []) {
 }
 
 export default function CouncilSection({ members }: { members?: any[] } = {}) {
-  const [termTitle, setTermTitle] = useState("");
-  const [council, setCouncil] = useState<any[]>([]);
-  const [deptHeads, setDeptHeads] = useState<any[]>([]);
+  const [historicalGroups, setHistoricalGroups] = useState<HistoricalTermGroup[]>([]);
 
-  const headingRefs = useFadeInOnScroll();
-  const councilRefs = useFadeInOnScroll([council]);
-  const deptGroupRefs = useFadeInOnScroll([deptHeads]);
+  const itemRefs = useFadeInOnScroll([historicalGroups]);
 
   useEffect(() => {
     function applyMembers(list: any[]) {
@@ -46,15 +48,16 @@ export default function CouncilSection({ members }: { members?: any[] } = {}) {
       if (terms.length > 1) {
         // Sort terms descending (latest first)
         terms.sort((a, b) => b.localeCompare(a));
-        // Second highest term is the previous term
-        const oldTerm = terms[1];
-
-        const prevCouncil = list.filter((m: any) => m.type === "council" && m.term === oldTerm);
-        const prevDept = list.filter((m: any) => m.type === "dept_head" && m.term === oldTerm);
-
-        setTermTitle(`COUNCIL (${oldTerm})`);
-        setCouncil(prevCouncil);
-        setDeptHeads(prevDept);
+        // Render all previous terms (e.g., 2025-2026, 2024-2025, etc.)
+        const previousTerms = terms.slice(1);
+        const groups: HistoricalTermGroup[] = previousTerms.map((term) => ({
+          term,
+          council: list.filter((m: any) => m.type === "council" && m.term === term),
+          deptHeads: list.filter((m: any) => m.type === "dept_head" && m.term === term),
+        }));
+        setHistoricalGroups(groups);
+      } else {
+        setHistoricalGroups([]);
       }
     }
 
@@ -77,74 +80,97 @@ export default function CouncilSection({ members }: { members?: any[] } = {}) {
     fetchTeam();
   }, [members]);
 
-  return (
-    <section className="relative py-8 bg-[#FFF9ED] overflow-hidden">
-      <div className="relative z-10">
-        <h2
-          ref={(el) => {
-            headingRefs.current[0] = el;
-          }}
-          className="text-center mb-12 fade-in text-5xl"
-          style={{
-            fontFamily: "'Oswald', Arial, sans-serif",
-            fontWeight: 900,
-            fontStretch: "condensed",
-            letterSpacing: "0.04em",
-            color: "#6d1a2c",
-          }}
-        >
-          {termTitle}
-        </h2>
-        
-        {council.length === 0 ? (
-          <p className="text-center text-muted-foreground">No council members found for this term.</p>
-        ) : (
-          <div className="flex flex-row flex-wrap justify-center gap-x-14 gap-y-5">
-            {council.map((member: any, i) => (
-              <TeamMemberCard
-                key={member.id || i}
-                member={member}
-                cardRef={(el) => {
-                  councilRefs.current[i] = el;
-                }}
-              />
-            ))}
-          </div>
-        )}
+  if (historicalGroups.length === 0) return null;
 
-        <h2
-          ref={(el) => {
-            deptGroupRefs.current[0] = el;
-          }}
-          className="text-center mt-16 mb-12 fade-in"
-          style={{
-            fontFamily: "'Oswald', Arial, sans-serif",
-            fontWeight: 900,
-            fontStretch: "condensed",
-            fontSize: "2.8rem",
-            letterSpacing: "0.04em",
-            color: "#6d1a2c",
-          }}
-        >
-          DEPARTMENT HEADS
-        </h2>
-        
-        {deptHeads.length === 0 ? (
-          <p className="text-center text-muted-foreground">No department heads found for this term.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-0 gap-y-12 justify-items-center">
-            {deptHeads.map((member: any, i) => (
-              <TeamMemberCard
-                key={member.id || i}
-                member={member}
-                cardRef={(el) => {
-                  deptGroupRefs.current[i + 1] = el;
+  let refIndex = 0;
+
+  return (
+    <>
+      {historicalGroups.map((group) => {
+        const headingIdx = refIndex++;
+        const deptHeadingIdx = refIndex++;
+
+        return (
+          <section key={group.term} className="relative pt-16 pb-14 bg-[#FFF9ED] overflow-x-clip overflow-y-visible">
+            <div className="relative">
+              <h2
+                ref={(el) => {
+                  itemRefs.current[headingIdx] = el;
                 }}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
+                className="text-center mb-12 fade-in text-5xl pointer-events-none select-none"
+                style={{
+                  fontFamily: "'Oswald', Arial, sans-serif",
+                  fontWeight: 900,
+                  fontStretch: "condensed",
+                  letterSpacing: "0.04em",
+                  color: "#6d1a2c",
+                }}
+              >
+                {`COUNCIL (${group.term})`}
+              </h2>
+
+              {group.council.length === 0 ? (
+                <p className="text-center text-muted-foreground">
+                  No council members found for this term.
+                </p>
+              ) : (
+                <div className="flex flex-row flex-wrap justify-center items-start gap-x-10 gap-y-6 px-4 sm:px-6">
+                  {group.council.map((member: any, i) => {
+                    const cardIdx = refIndex++;
+                    return (
+                      <TeamMemberCard
+                        key={member.id || i}
+                        member={member}
+                        cardRef={(el) => {
+                          itemRefs.current[cardIdx] = el;
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              <h2
+                ref={(el) => {
+                  itemRefs.current[deptHeadingIdx] = el;
+                }}
+                className="text-center mt-16 mb-12 fade-in pointer-events-none select-none"
+                style={{
+                  fontFamily: "'Oswald', Arial, sans-serif",
+                  fontWeight: 900,
+                  fontStretch: "condensed",
+                  fontSize: "2.8rem",
+                  letterSpacing: "0.04em",
+                  color: "#6d1a2c",
+                }}
+              >
+                DEPARTMENT HEADS
+              </h2>
+
+              {group.deptHeads.length === 0 ? (
+                <p className="text-center text-muted-foreground">
+                  No department heads found for this term.
+                </p>
+              ) : (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 items-start justify-items-center">
+                  {group.deptHeads.map((member: any, i) => {
+                    const cardIdx = refIndex++;
+                    return (
+                      <TeamMemberCard
+                        key={member.id || i}
+                        member={member}
+                        cardRef={(el) => {
+                          itemRefs.current[cardIdx] = el;
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </>
   );
 }

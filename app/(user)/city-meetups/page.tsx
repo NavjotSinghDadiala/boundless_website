@@ -121,7 +121,7 @@ export default function CityMeetupsPage() {
       try {
         setFetchError(null)
         const [res, campRes] = await Promise.all([
-          fetch("/api/city-meetups"),
+          fetch("/api/city-meetups?status=completed"),
           fetch("/api/meetup-campaigns"),
         ])
         const [data, campData] = await Promise.all([
@@ -797,29 +797,25 @@ export default function CityMeetupsPage() {
             right: "auto",
             top: "50%",
             bottom: "auto",
-            width: "calc(100vw - 48px)",
-            maxWidth: "1152px",
-            height: "82vh",
-            maxHeight: "820px",
             transform: "translate(-50%, -50%)",
           }}
-          className="[&>button.rounded-sm]:hidden gap-0 p-0 flex flex-col overflow-hidden overscroll-contain rounded-3xl border border-amber-950/10 bg-amber-50/95 backdrop-blur-md text-gray-800 shadow-2xl transition duration-500 focus:outline-none"
+          className="[&>button.rounded-sm]:hidden w-[calc(100vw-24px)] sm:w-[calc(100vw-48px)] max-w-[1152px] h-[86dvh] sm:h-[82vh] max-h-[820px] gap-0 p-0 flex flex-col overflow-hidden overscroll-contain rounded-2xl sm:rounded-3xl border border-amber-950/10 bg-amber-50/95 backdrop-blur-md text-gray-800 shadow-2xl transition duration-500 focus:outline-none"
         >
           {selectedMeetup && (
             <>
               <SheetClose
                 aria-label="Close"
-                className="absolute right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-amber-950 shadow-lg ring-1 ring-amber-900/10 backdrop-blur transition hover:scale-110 hover:bg-white hover:rotate-90 duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                className="absolute right-3 top-3 sm:right-4 sm:top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-amber-950 shadow-lg ring-1 ring-amber-900/10 backdrop-blur transition hover:scale-110 hover:bg-white hover:rotate-90 duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               >
                 <X className="h-5 w-5" strokeWidth={2.5} />
               </SheetClose>
               <div className="flex h-full min-h-0 flex-col">
                 <div
-                  className="flex-1 min-h-0 overflow-y-scroll overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   data-lenis-prevent
                 >
                   <div className="flex flex-col">
-                    <div className="relative w-full h-[220px] sm:h-[320px] flex-shrink-0">
+                    <div className="relative w-full h-[200px] sm:h-[320px] flex-shrink-0">
                       <Image
                         src={selectedMeetup.img || "/placeholder.jpg"}
                         alt={selectedMeetup.cityName || selectedMeetup.subSection || "Meetup Image"}
@@ -828,19 +824,19 @@ export default function CityMeetupsPage() {
                         className="object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-amber-950 via-black/25 to-transparent" />
-                      <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex flex-col justify-end">
-                        <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow-md">
+                      <div className="absolute bottom-0 left-0 right-0 p-4 pr-14 sm:p-8 flex flex-col justify-end">
+                        <h2 className="text-xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow-md break-words">
                           {selectedMeetup.heading || (selectedMeetup.cityName ? `${selectedMeetup.cityName} Meetup` : selectedMeetup.subSection)}
                         </h2>
                         {(selectedMeetup.subHeading || selectedMeetup.subSection || selectedMeetup.caption) && (
-                          <p className="text-sm sm:text-base font-medium text-amber-100/90 mt-1 drop-shadow">
+                          <p className="text-xs sm:text-base font-medium text-amber-100/90 mt-1 drop-shadow break-words">
                             {selectedMeetup.subHeading || selectedMeetup.subSection || selectedMeetup.caption}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="p-6 sm:p-8 pb-12">
+                    <div className="p-4 sm:p-8 pb-10 sm:pb-12">
                       <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                         <div className="space-y-6">
                           {(selectedMeetup.venue || selectedMeetup.cityName || selectedMeetup.participants || selectedMeetup.instagramHandle || selectedMeetup.subSection) && (

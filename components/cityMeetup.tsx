@@ -23,7 +23,7 @@ export default function CityMeetup() {
       try {
         const [campRes, meetupsRes] = await Promise.all([
           fetch("/api/meetup-campaigns"),
-          fetch("/api/city-meetups"),
+          fetch("/api/city-meetups?status=completed"),
         ])
         const [campData, meetupsData] = await Promise.all([
           campRes.ok ? campRes.json() : { campaigns: [] },

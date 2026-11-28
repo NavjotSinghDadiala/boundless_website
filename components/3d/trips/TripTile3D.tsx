@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { Edges, Line, Text, TextProps } from '@react-three/drei';
 import { ThreeEvent } from '@react-three/fiber';
 import gsap from 'gsap';
@@ -38,6 +39,7 @@ export const TripTile3D: React.FC<TripTile3DProps> = ({
   onClick,
   datePosition,
 }) => {
+  const router = useRouter();
   const tripRef = useRef<THREE.Group>(null);
   const hoverAnimRef = useRef<gsap.core.Timeline | null>(null);
   const [desktopHovered, setDesktopHovered] = useState(false);
@@ -106,7 +108,11 @@ export const TripTile3D: React.FC<TripTile3DProps> = ({
       gsap.to(btn.position, { z: 0.3, duration: 0.2 });
     });
     setTimeout(() => {
-      window.location.href = trip.url;
+      if (trip.url.startsWith('/') && !trip.url.startsWith('//')) {
+        router.push(trip.url);
+      } else {
+        window.open(trip.url, '_blank', 'noopener,noreferrer');
+      }
     }, 60);
   };
 

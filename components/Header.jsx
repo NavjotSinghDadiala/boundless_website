@@ -16,6 +16,7 @@ export default function Header() {
   const [studentUser, setStudentUser] = useState(null);
   const [isCoordinator, setIsCoordinator] = useState(false);
   const [coordinatorName, setCoordinatorName] = useState("");
+  const [activeRole, setActiveRole] = useState(null);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -41,20 +42,32 @@ export default function Header() {
             // If user is a verified coordinator and has not chosen a role in this session, show prompt
             if (coord && typeof window !== "undefined") {
               const savedRole = sessionStorage.getItem("boundless_role_choice");
-              if (!savedRole) {
+              if (savedRole === "coordinator" || savedRole === "traveller") {
+                setActiveRole(savedRole);
+              } else if (pathname.startsWith("/coordinator")) {
+                sessionStorage.setItem("boundless_role_choice", "coordinator");
+                setActiveRole("coordinator");
+              } else {
                 setShowRoleModal(true);
               }
+            } else if (!coord) {
+              setActiveRole("traveller");
             }
           } else if (isMounted) {
             setIsCoordinator(false);
+            setActiveRole("traveller");
           }
         } catch {
-          if (isMounted) setIsCoordinator(false);
+          if (isMounted) {
+            setIsCoordinator(false);
+            setActiveRole("traveller");
+          }
         }
       } else {
         setStudentUser(null);
         setIsCoordinator(false);
         setCoordinatorName("");
+        setActiveRole(null);
         setShowRoleModal(false);
       }
     });
@@ -80,6 +93,7 @@ export default function Header() {
     if (typeof window !== "undefined") {
       sessionStorage.setItem("boundless_role_choice", "traveller");
     }
+    setActiveRole("traveller");
     setShowRoleModal(false);
     if (pathname.startsWith("/coordinator")) {
       router.push("/my-trips");
@@ -90,6 +104,7 @@ export default function Header() {
     if (typeof window !== "undefined") {
       sessionStorage.setItem("boundless_role_choice", "coordinator");
     }
+    setActiveRole("coordinator");
     setShowRoleModal(false);
     router.push("/coordinator");
   };
@@ -103,6 +118,7 @@ export default function Header() {
       setStudentUser(null);
       setIsCoordinator(false);
       setCoordinatorName("");
+      setActiveRole(null);
       setShowRoleModal(false);
       setMenuOpen(false);
       router.push("/");
@@ -286,7 +302,7 @@ export default function Header() {
                         {isCoordinator && (
                           <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[#3B001B]/15">
                             <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#3B001B] text-[#FFE878] tracking-wider uppercase">
-                              Coordinator
+                              {activeRole === "traveller" ? "Traveller Mode" : "Coordinator Mode"}
                             </span>
                             <button
                               type="button"
@@ -310,20 +326,44 @@ export default function Header() {
                 <div className="flex flex-col gap-1 max-h-[55vh] overflow-y-auto pr-1">
                   {menuItems.map((item, i) => {
                     const isActive = pathname === item.href;
+                    const isHashLink = item.href.startsWith("#");
+                    const linkClasses = `font-oswald font-bold text-lg sm:text-xl py-1.5 px-2 transition-all duration-200 block rounded-lg flex items-center justify-between ${
+                      isActive
+                        ? "text-[#46001D] bg-[#3B001B]/10 pl-4 font-black"
+                        : "text-[#3B001B] hover:pl-4 hover:text-[#46001D] hover:bg-[#3B001B]/5"
+                    }`;
                     return (
                       <div key={i}>
-                        <a
-                          href={item.href}
-                          onClick={(e) => handleMenuClick(e, item.href)}
-                          className={`font-oswald font-bold text-lg sm:text-xl py-1.5 px-2 transition-all duration-200 block rounded-lg flex items-center justify-between ${
-                            isActive
-                              ? "text-[#46001D] bg-[#3B001B]/10 pl-4 font-black"
-                              : "text-[#3B001B] hover:pl-4 hover:text-[#46001D] hover:bg-[#3B001B]/5"
-                          }`}
-                        >
-                          <span>{item.label}</span>
-                          {isActive && <span className="text-xs text-[#3B001B]">●</span>}
-                        </a>
+                        {isHashLink ? (
+                          <a
+                            href={item.href}
+                            onClick={(e) => handleMenuClick(e, item.href)}
+                            className={linkClasses}
+                          >
+                            <span>{item.label}</span>
+                            {isActive && <span className="text-xs text-[#3B001B]">●</span>}
+                          </a>
+                        ) : (
+                          <Link
+                            href={item.href}
+                            onClick={() => {
+                              if (isCoordinator && typeof window !== "undefined") {
+                                if (item.href === "/coordinator") {
+                                  sessionStorage.setItem("boundless_role_choice", "coordinator");
+                                  setActiveRole("coordinator");
+                                } else if (item.href === "/my-trips") {
+                                  sessionStorage.setItem("boundless_role_choice", "traveller");
+                                  setActiveRole("traveller");
+                                }
+                              }
+                              setMenuOpen(false);
+                            }}
+                            className={linkClasses}
+                          >
+                            <span>{item.label}</span>
+                            {isActive && <span className="text-xs text-[#3B001B]">●</span>}
+                          </Link>
+                        )}
                         <div className="h-[1px] bg-[#3B001B]/20 mx-1" />
                       </div>
                     );

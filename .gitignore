@@ -96,6 +96,7 @@ desktop.ini
 # ================================
 AGENTS.md
 CLAUDE.md
+.claude/
 .gemini/
 
 
@@ -122,10 +123,4 @@ backups/
 # Temporary / Generated files
 # ================================
 *.tmp
-*.tempgit rm -r --cached --ignore-unmatch .next
-
-# AI agent files
-CLAUDE.md
-AGENTS.md
-.claude/
-env
+*.temp

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Text, useScroll } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -16,6 +17,7 @@ function formatShortDate(raw?: string): string {
 }
 
 export const ExpeditionsGrid: React.FC = () => {
+  const router = useRouter();
   const titleRef = useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Group>(null);
   const data = useScroll();
@@ -141,8 +143,10 @@ export const ExpeditionsGrid: React.FC = () => {
     const el = typeof document !== 'undefined' ? document.getElementById(sectionId) : null;
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (fallbackHref.startsWith('/') && !fallbackHref.startsWith('//')) {
+      router.push(fallbackHref);
     } else if (typeof window !== 'undefined') {
-      window.location.href = fallbackHref;
+      window.open(fallbackHref, '_blank', 'noopener,noreferrer');
     }
   };
 

@@ -52,8 +52,9 @@ export function CoordinatorMobileHeader({
     if (!q) return assignedTrips;
     return assignedTrips.filter(
       (t) =>
-        t.name.toLowerCase().includes(q) ||
-        (t.destination || "").toLowerCase().includes(q)
+        String(t.name || "").toLowerCase().includes(q) ||
+        String(t.destination || "").toLowerCase().includes(q) ||
+        String(t.id || "").toLowerCase().includes(q)
     );
   }, [assignedTrips, tripSearch]);
 
@@ -266,7 +267,12 @@ export function CoordinatorMobileHeader({
           <div className="p-4 space-y-3">
             <Link
               href="/my-trips"
-              onClick={() => setAccountSheetOpen(false)}
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("boundless_role_choice", "traveller");
+                }
+                setAccountSheetOpen(false);
+              }}
               className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#FFE878] active:bg-[#FCE16D] text-[#3B001B] border border-[#3B001B]/20 font-oswald font-bold text-base uppercase tracking-wider flex items-center justify-center gap-2 shadow-xs"
             >
               <span>✈</span>
