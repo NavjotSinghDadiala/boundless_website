@@ -575,3 +575,80 @@ test("18. Individual Team Member Profile returns HIT on repeat, fails open on Re
 
   resetRedisClientForTests();
 });
+
+test("19. Dedicated TEAM_SITEMAP cache key cannot poison TEAM_ALL and both invalidate together", async () => {
+  const mock = createMockRedis();
+  setRedisClientForTests(mock.client);
+
+  assert.equal(CACHE_KEYS.TEAM_ALL, "boundless:v1:team:all");
+  assert.equal(CACHE_KEYS.TEAM_SITEMAP, "boundless:v1:team:sitemap");
+  assert.notEqual(CACHE_KEYS.TEAM_SITEMAP, CACHE_KEYS.TEAM_ALL);
+
+  // 1. Sitemap runs FIRST with stripped projection -> populates ONLY TEAM_SITEMAP
+  let sitemapFetches = 0;
+  const sitemapFirst = await getOrSetCacheWithMeta(
+    CACHE_KEYS.TEAM_SITEMAP,
+    CACHE_TTLS.TEAM,
+    async () => {
+      sitemapFetches += 1;
+      return [{ id: "m1", name: "Shubham Kalosiya", slug: "shubham-kalosiya", type: "dept_head" }];
+    }
+  );
+  assert.equal(sitemapFirst.cacheStatus, "MISS");
+  assert.equal(sitemapFetches, 1);
+
+  // 2. Team API runs SECOND -> must MISS TEAM_ALL (not poisoned by sitemap) and store full records
+  let apiFetches = 0;
+  const apiFirst = await getOrSetCacheWithMeta(
+    CACHE_KEYS.TEAM_ALL,
+    CACHE_TTLS.TEAM,
+    async () => {
+      apiFetches += 1;
+      return [
+        {
+          id: "m1",
+          name: "Shubham Kalosiya",
+          slug: "shubham-kalosiya",
+          role: "City Operations",
+          type: "dept_head",
+          term: "2026 - 2027",
+          image: "https://example.com/shubham.jpg",
+          sortOrder: 0,
+        },
+      ];
+    }
+  );
+  assert.equal(apiFirst.cacheStatus, "MISS");
+  assert.equal(apiFetches, 1);
+  assert.equal(apiFirst.data[0].term, "2026 - 2027");
+  assert.equal(apiFirst.data[0].role, "City Operations");
+
+  // 3. Subsequent reads HIT independently on both keys
+  const sitemapHit = await getOrSetCacheWithMeta(CACHE_KEYS.TEAM_SITEMAP, CACHE_TTLS.TEAM, async () => {
+    sitemapFetches += 1;
+    return [];
+  });
+  const apiHit = await getOrSetCacheWithMeta<Array<{ term?: string }>>(
+    CACHE_KEYS.TEAM_ALL,
+    CACHE_TTLS.TEAM,
+    async () => {
+      apiFetches += 1;
+      return [];
+    }
+  );
+  assert.equal(sitemapHit.cacheStatus, "HIT");
+  assert.equal(apiHit.cacheStatus, "HIT");
+  assert.equal(sitemapFetches, 1);
+  assert.equal(apiFetches, 1);
+  assert.equal(apiHit.data[0].term, "2026 - 2027");
+
+  // 4. Invalidation clears TEAM_ALL, TEAM_SITEMAP, and individual profile key together
+  const profileKey = CACHE_KEYS.teamProfile("shubham-kalosiya");
+  await setCache(profileKey, { name: "Shubham Kalosiya" }, CACHE_TTLS.TEAM);
+  await invalidateCacheKeys([CACHE_KEYS.TEAM_ALL, CACHE_KEYS.TEAM_SITEMAP, profileKey]);
+  assert.equal(await getCache(CACHE_KEYS.TEAM_ALL), null);
+  assert.equal(await getCache(CACHE_KEYS.TEAM_SITEMAP), null);
+  assert.equal(await getCache(profileKey), null);
+
+  resetRedisClientForTests();
+});

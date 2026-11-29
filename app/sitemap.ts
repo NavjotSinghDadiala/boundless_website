@@ -45,9 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const profileRoutes: MetadataRoute.Sitemap = [];
 
   try {
-    // Reuse existing shared Redis cache (`boundless:v1:team:all`) with fail-open Firestore fallback
+    // Use dedicated sitemap cache key (`boundless:v1:team:sitemap`) so partial
+    // sitemap projections never overwrite the full `boundless:v1:team:all` API cache.
     const members = await getOrSetCache<CachedTeamMemberDoc[]>(
-      CACHE_KEYS.TEAM_ALL,
+      CACHE_KEYS.TEAM_SITEMAP,
       CACHE_TTLS.TEAM,
       async () => {
         const snap = await adminDb
