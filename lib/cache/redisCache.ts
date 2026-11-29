@@ -10,6 +10,7 @@ const DEFAULT_TIMEOUT_MS = 1500;
  */
 export const CACHE_KEYS = {
   TEAM_ALL: `${CACHE_NAMESPACE}team:all`,
+  TEAM_SITEMAP: `${CACHE_NAMESPACE}team:sitemap`,
   teamProfile: (slug: string) => `${CACHE_NAMESPACE}team:profile:${normalizeSegment(slug)}`,
 
   HOMEPAGE_GALLERY: `${CACHE_NAMESPACE}homepage:gallery`,

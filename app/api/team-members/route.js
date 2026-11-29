@@ -215,6 +215,7 @@ export async function POST(req) {
 
     await invalidateCacheKeys([
       CACHE_KEYS.TEAM_ALL,
+      CACHE_KEYS.TEAM_SITEMAP,
       CACHE_KEYS.teamProfile(memberData.slug),
     ]);
 
@@ -272,6 +273,7 @@ export async function PUT(req) {
 
     const keysToInvalidate = [
       CACHE_KEYS.TEAM_ALL,
+      CACHE_KEYS.TEAM_SITEMAP,
       CACHE_KEYS.teamProfile(updateData.slug),
     ];
     if (previousSlug && previousSlug !== updateData.slug) {
@@ -356,6 +358,7 @@ export async function PATCH(req) {
 
     await invalidateCacheKeys([
       CACHE_KEYS.TEAM_ALL,
+      CACHE_KEYS.TEAM_SITEMAP,
       ...(txResult.hodSlug ? [CACHE_KEYS.teamProfile(txResult.hodSlug)] : []),
     ]);
 
@@ -415,6 +418,7 @@ export async function DELETE(req) {
 
     await invalidateCacheKeys([
       CACHE_KEYS.TEAM_ALL,
+      CACHE_KEYS.TEAM_SITEMAP,
       ...(deletedSlug ? [CACHE_KEYS.teamProfile(deletedSlug)] : []),
     ]);
 
