@@ -29,12 +29,26 @@ function buildPositions(member: TeamMemberRecord): TimelinePosition[] {
   const profile = member.profile;
   const latestTitle = (profile?.currentPosition || member.role || "").trim();
   const firstTitle = (profile?.firstRoleAndDept || "").trim();
+  const extraRoles = Array.isArray(profile?.roleHistory) ? profile.roleHistory : [];
 
   const positions: TimelinePosition[] = [];
+  const seen = new Set<string>();
+
   if (latestTitle) {
     positions.push({ title: latestTitle, period: member.term || undefined, isLatest: true });
+    seen.add(normalizeTitle(latestTitle));
   }
-  if (firstTitle && normalizeTitle(firstTitle) !== normalizeTitle(latestTitle)) {
+
+  for (const r of extraRoles) {
+    const title = (r?.title || "").trim();
+    if (!title) continue;
+    const norm = normalizeTitle(title);
+    if (seen.has(norm) || (firstTitle && norm === normalizeTitle(firstTitle))) continue;
+    seen.add(norm);
+    positions.push({ title, period: r.period?.trim() || undefined, isLatest: false });
+  }
+
+  if (firstTitle && !seen.has(normalizeTitle(firstTitle))) {
     positions.push({ title: firstTitle, period: profile?.joinedTerm || undefined, isLatest: false });
   }
   return positions;
@@ -92,7 +106,7 @@ function ExperienceTimelineCard({ member }: { member: TeamMemberRecord }) {
             {pos.period && (
               <p className="text-sm text-stone-400 mt-0.5">{pos.period}</p>
             )}
-            {!pos.isLatest && (
+            {!pos.isLatest && idx === positions.length - 1 && (
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E0B866]/80 mt-1.5">
                 Where it started
               </p>

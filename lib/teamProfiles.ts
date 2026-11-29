@@ -112,10 +112,16 @@ export interface ExtracurricularActivity {
   link?: string;
 }
 
+export interface RoleHistoryEntry {
+  title: string;
+  period?: string;
+}
+
 export interface TeamMemberProfileData {
   joinedTerm?: string;
   currentPosition?: string;
   firstRoleAndDept?: string;
+  roleHistory?: RoleHistoryEntry[];
   personalGrowth?: string;
   departments?: BoundlessDepartmentKey[];
   yearbookQuote?: string;
@@ -506,10 +512,24 @@ export function normalizeTeamMemberProfile(
     }
   }
 
+  const roleHistory: RoleHistoryEntry[] = [];
+  if (Array.isArray(raw.roleHistory)) {
+    for (const entry of raw.roleHistory) {
+      if (!entry || typeof entry !== "object") continue;
+      const title = cleanAnswer((entry as any).title);
+      if (!title) continue;
+      roleHistory.push({
+        title,
+        period: cleanAnswer((entry as any).period),
+      });
+    }
+  }
+
   const normalized: TeamMemberProfileData = {
     joinedTerm: cleanAnswer(raw.joinedTerm),
     currentPosition: cleanAnswer(raw.currentPosition),
     firstRoleAndDept: cleanAnswer(raw.firstRoleAndDept),
+    roleHistory: roleHistory.length > 0 ? roleHistory : undefined,
     personalGrowth: cleanAnswer(raw.personalGrowth),
     departments: discoveredDepts.size > 0 ? Array.from(discoveredDepts) : undefined,
     yearbookQuote: cleanAnswer(raw.yearbookQuote),

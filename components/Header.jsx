@@ -8,11 +8,13 @@ import Link from "next/link";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import CoordinatorRoleModal from "@/components/CoordinatorRoleModal";
+import { fetchEligibleUpcomingTrips } from "@/lib/upcomingTrips";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hasUpcomingTrips, setHasUpcomingTrips] = useState(false);
   const [studentUser, setStudentUser] = useState(null);
   const [isCoordinator, setIsCoordinator] = useState(false);
   const [coordinatorName, setCoordinatorName] = useState("");
@@ -127,9 +129,24 @@ export default function Header() {
     }
   };
 
+  // Check announced upcoming trips (reuses shared deduplicated /api/trip cache)
+  useEffect(() => {
+    let active = true;
+    fetchEligibleUpcomingTrips()
+      .then((eligible) => {
+        if (active) setHasUpcomingTrips(eligible.length > 0);
+      })
+      .catch(() => {
+        if (active) setHasUpcomingTrips(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname, menuOpen]);
+
   const homeMenuItems = [
     { label: "Upcoming Trips", href: "#upcoming-trips" },
-    { label: "Trip Registration", href: "/trip-registration" },
+    ...(hasUpcomingTrips ? [{ label: "Trip Registration", href: "/trip-registration" }] : []),
     ...(studentUser ? [
       { label: "My Trips", href: "/my-trips" },
       { label: "My Profile", href: "/profile" },
@@ -147,7 +164,7 @@ export default function Header() {
 
   const otherMenuItems = [
     { label: "Home", href: "/" },
-    { label: "Trip Registration", href: "/trip-registration" },
+    ...(hasUpcomingTrips ? [{ label: "Trip Registration", href: "/trip-registration" }] : []),
     ...(studentUser ? [
       { label: "My Trips", href: "/my-trips" },
       { label: "My Profile", href: "/profile" },
