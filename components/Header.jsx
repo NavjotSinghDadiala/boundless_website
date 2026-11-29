@@ -141,7 +141,7 @@ export default function Header() {
     { label: "About Us", href: "#about" },
     { label: "City Meetups", href: "/city-meetups" },
     { label: "Our Team", href: "/team-members" },
-    { label: "Whatsapp groups", href: "/whatsapp-groups" },
+    { label: "WhatsApp Groups", href: "/whatsapp-groups" },
     { label: "Verify Certificates", href: "/verify-certificate" },
   ];
 
@@ -154,7 +154,7 @@ export default function Header() {
     ] : []),
     ...(isCoordinator ? [{ label: "Coordinator Dashboard", href: "/coordinator" }] : []),
     { label: "Our Team", href: "/team-members" },
-    { label: "Whatsapp groups", href: "/whatsapp-groups" },
+    { label: "WhatsApp Groups", href: "/whatsapp-groups" },
     { label: "City Meetups", href: "/city-meetups" },
     { label: "Previous Trips", href: "/previous-trips" },
     { label: "Verify Certificates", href: "/verify-certificate" },

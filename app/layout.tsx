@@ -10,11 +10,10 @@ const pacifico = Pacifico({ weight: "400", subsets: ["latin"], variable: "--font
 const nosifer = Nosifer({ weight: "400", subsets: ["latin"], variable: "--font-nosifer" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    "https://boundless.iitmbs.org"
-  ),
-  title: "Boundless Travel Society",
-  description: "IITM based society to make travelling jhakkas !",
+  metadataBase: new URL("https://boundless.iitmbs.org"),
+  title: "Boundless | IITM BS Travel Society",
+  description:
+    "Discover India with Boundless, the IITM BS Travel Society. Explore student-led adventures, upcoming trips, mountain treks and travel experiences across India.",
   icons: {
     icon: "/images/Gallery/logo.jpeg",
   },

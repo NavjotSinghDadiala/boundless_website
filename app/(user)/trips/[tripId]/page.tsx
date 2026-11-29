@@ -115,12 +115,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : "Explore details and register for this expedition with Boundless Travel Society.";
   const ogImages = trip.images && trip.images.length > 0 ? [trip.images[0].url] : ["/Logo Bound.png"];
 
+  const canonicalUrl = `https://boundless.iitmbs.org/trips/${tripId}`;
+
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title,
       description,
+      url: canonicalUrl,
+      siteName: "Boundless | IITM BS Travel Society",
       images: ogImages,
       type: "website",
     },
