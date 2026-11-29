@@ -1,5 +1,4 @@
-"use client";
-
+import type { Metadata } from "next";
 import React from "react";
 import BoundlessExperienceSection from "@/components/3d/BoundlessExperienceSection";
 import Hero from "@/components/Hero1";
@@ -13,9 +12,123 @@ import About from "@/components/About";
 import AmazingTeam from "@/components/AmazingTeam";
 import MountainFooterTransition from "@/components/MountainFooterTransition";
 
+const HOMEPAGE_TITLE = "Boundless | IITM BS Travel Society";
+const HOMEPAGE_DESCRIPTION =
+  "Discover India with Boundless, the IITM BS Travel Society. Explore student-led adventures, upcoming trips, mountain treks and travel experiences across India.";
+
+export const metadata: Metadata = {
+  title: HOMEPAGE_TITLE,
+  description: HOMEPAGE_DESCRIPTION,
+  alternates: {
+    canonical: "https://boundless.iitmbs.org",
+  },
+  openGraph: {
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
+    url: "https://boundless.iitmbs.org",
+    siteName: "Boundless | IITM BS Travel Society",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/Logo Bound.png",
+        alt: "Boundless — IITM BS Travel Society",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
+    images: ["/Logo Bound.png"],
+  },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://boundless.iitmbs.org/#organization",
+      name: "Boundless — IITM BS Travel Society",
+      alternateName: ["Boundless", "Boundless Travel Society"],
+      url: "https://boundless.iitmbs.org",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://boundless.iitmbs.org/Logo%20Bound.png",
+      },
+      email: "boundless.club@study.iitm.ac.in",
+      description: HOMEPAGE_DESCRIPTION,
+      sameAs: [
+        "https://www.linkedin.com/company/boundless-iitm-bs-travel-club/",
+        "https://youtube.com/@boundlesstravelclub",
+        "https://www.instagram.com/boundless_iitmbs",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://boundless.iitmbs.org/#website",
+      url: "https://boundless.iitmbs.org",
+      name: "Boundless | IITM BS Travel Society",
+      alternateName: "Boundless Travel Society",
+      description: HOMEPAGE_DESCRIPTION,
+      publisher: {
+        "@id": "https://boundless.iitmbs.org/#organization",
+      },
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://boundless.iitmbs.org/#sitenavigation",
+      name: "Boundless Key Sections",
+      itemListElement: [
+        {
+          "@type": "SiteNavigationElement",
+          position: 1,
+          name: "Upcoming Trips & Registration",
+          url: "https://boundless.iitmbs.org/trip-registration",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 2,
+          name: "Previous Trips",
+          url: "https://boundless.iitmbs.org/previous-trips",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 3,
+          name: "Our Team",
+          url: "https://boundless.iitmbs.org/team-members",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 4,
+          name: "City Meetups",
+          url: "https://boundless.iitmbs.org/city-meetups",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 5,
+          name: "Verify Certificate",
+          url: "https://boundless.iitmbs.org/verify-certificate",
+        },
+        {
+          "@type": "SiteNavigationElement",
+          position: 6,
+          name: "WhatsApp Groups",
+          url: "https://boundless.iitmbs.org/whatsapp-groups",
+        },
+      ],
+    },
+  ],
+};
+
 export default function BoundlessTravelSociety() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
       {/* 3D Immersive Spatial Continuum & Virtual Scroll Journey */}
       <BoundlessExperienceSection />
 

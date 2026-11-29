@@ -1,5 +1,26 @@
+import type { Metadata } from "next";
 import "./animations.css";
 import TeamMembersSections from "@/components/team/TeamMembersSections";
+
+const TITLE = "Our Team & Council | Boundless";
+const DESCRIPTION =
+  "Meet the founders, student council, and department heads leading Boundless, the IITM BS Travel Society.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: {
+    canonical: "https://boundless.iitmbs.org/team-members",
+  },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "https://boundless.iitmbs.org/team-members",
+    siteName: "Boundless | IITM BS Travel Society",
+    images: ["/Logo Bound.png"],
+    type: "website",
+  },
+};
 
 export default function TeamMembersPage() {
   return (
