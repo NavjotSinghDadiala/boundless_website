@@ -24,11 +24,11 @@ export default function DepartmentMediaGallery({
 
   return (
     <div className="pt-6 space-y-5">
-      <div className="flex items-center justify-between border-b border-[#3B001B]/10 pb-2.5">
-        <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d1a2c]">
+      <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#E0B866]">
           Featured {departmentLabel} Work
         </h4>
-        <span className="text-xs text-stone-500 font-medium">
+        <span className="text-xs text-stone-400 font-medium">
           {media.length} {media.length === 1 ? "item" : "items"}
         </span>
       </div>
@@ -43,7 +43,7 @@ export default function DepartmentMediaGallery({
                 key={`${item.url}-${idx}`}
                 type="button"
                 onClick={() => setLightboxImage(item)}
-                className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-[#3B001B]/10 bg-stone-100 text-left focus:outline-none focus:ring-2 focus:ring-[#3B001B]"
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-[#1A1014] text-left focus:outline-none focus:ring-2 focus:ring-[#E0B866]"
               >
                 <Image
                   src={src}
@@ -79,10 +79,10 @@ export default function DepartmentMediaGallery({
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group min-h-[68px] p-4 rounded-2xl border border-[#3B001B]/15 bg-white/80 hover:bg-white hover:border-[#3B001B]/40 hover:shadow-md transition-all flex items-center justify-between gap-4"
+                className="group min-h-[68px] p-4 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#E0B866]/50 hover:shadow-md transition-all flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-[#3B001B]/8 text-[#3B001B] flex items-center justify-center shrink-0 group-hover:bg-[#3B001B] group-hover:text-[#FFF9ED] transition-colors">
+                  <div className="w-11 h-11 rounded-xl bg-white/[0.06] text-[#FFF9ED] flex items-center justify-center shrink-0 group-hover:bg-[#3B001B] group-hover:text-[#FFF9ED] transition-colors">
                     {isMediaDept ? (
                       <Film className="w-5 h-5" />
                     ) : isDrive ? (
@@ -92,10 +92,10 @@ export default function DepartmentMediaGallery({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#1c1015] truncate">
+                    <div className="text-sm font-bold text-[#FFF9ED] truncate">
                       {item.title || `${departmentLabel} Work Sample ${idx + 1}`}
                     </div>
-                    <div className="text-xs text-stone-500 truncate mt-0.5">
+                    <div className="text-xs text-stone-400 truncate mt-0.5">
                       {item.caption ||
                         (isDrive
                           ? "Open in Google Drive"
@@ -103,7 +103,7 @@ export default function DepartmentMediaGallery({
                     </div>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-[#6d1a2c] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <ExternalLink className="w-4 h-4 text-[#E0B866] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             );
           })}
