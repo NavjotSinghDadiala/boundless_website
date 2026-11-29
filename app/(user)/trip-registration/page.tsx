@@ -17,6 +17,7 @@ import { doc, getDoc } from "firebase/firestore";
 import UserRegistrationForm from "@/components/UserRegistrationForm";
 import CoordinatorRoleModal from "@/components/CoordinatorRoleModal";
 import { RotateCcw } from "lucide-react";
+import { fetchEligibleUpcomingTrips } from "@/lib/upcomingTrips";
 
 interface Trip {
   id: string;
@@ -45,6 +46,7 @@ export default function SecureForm() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tripsLoading, setTripsLoading] = useState(true);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [selectedTripId, setSelectedTripId] = useState<string>("");
   const [showCoordinatorModal, setShowCoordinatorModal] = useState(false);
@@ -74,30 +76,39 @@ export default function SecureForm() {
     }
   }, []);
 
-  // Fetch all trips
   // Fetch all trips once and sync selected trip without duplicate requests
   useEffect(() => {
+    let active = true;
     async function fetchTrips() {
       try {
-        const res = await fetch("/api/trip");
-        if (res.ok) {
-          const data = await res.json();
-          const allTrips = data.trips || [];
-          const activeTrips = allTrips.filter((t: any) => !t.isCompleted && !t.finalRosterSaved);
-          setTrips(activeTrips);
-          if (activeTrips.length > 0) {
-            const params = new URLSearchParams(window.location.search);
-            const urlTripId = params.get("tripId");
-            const matchedTrip = (urlTripId && activeTrips.find((t: any) => t.id === urlTripId)) || activeTrips[0];
-            setSelectedTripId(matchedTrip.id);
-            setSelectedTrip(matchedTrip);
-          }
+        const activeTrips = await fetchEligibleUpcomingTrips<Trip>({ forceRefresh: true });
+        if (!active) return;
+        setTrips(activeTrips);
+        if (activeTrips.length > 0) {
+          const params = new URLSearchParams(window.location.search);
+          const urlTripId = params.get("tripId");
+          const matchedTrip = (urlTripId && activeTrips.find((t) => t.id === urlTripId)) || activeTrips[0];
+          setSelectedTripId(matchedTrip.id);
+          setSelectedTrip(matchedTrip);
+        } else {
+          setSelectedTripId("");
+          setSelectedTrip(null);
         }
       } catch (err) {
         console.error("Error loading trips:", err);
+        if (active) {
+          setTrips([]);
+          setSelectedTripId("");
+          setSelectedTrip(null);
+        }
+      } finally {
+        if (active) setTripsLoading(false);
       }
     }
     fetchTrips();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Sync selected trip metadata when selectedTripId changes
@@ -723,7 +734,39 @@ export default function SecureForm() {
 
       <div className="w-full max-w-md relative flex flex-col items-center justify-center">
 
-        {!user ? (
+        {tripsLoading ? (
+          <div className="w-full bg-white rounded-[2rem] shadow-xl p-8 text-center border border-black/5">
+            <div className="text-[#3E1126] font-oswald font-bold text-xl uppercase tracking-wide animate-pulse">
+              Checking upcoming trips...
+            </div>
+          </div>
+        ) : trips.length === 0 ? (
+          <div className="w-full bg-white rounded-[2rem] shadow-xl overflow-hidden relative flex flex-col border border-black/5 p-8 text-center space-y-5" data-lenis-prevent>
+            <div className="w-16 h-16 mx-auto rounded-full bg-[#3E1126]/5 border border-[#3E1126]/10 flex items-center justify-center text-3xl">
+              🧭
+            </div>
+            <h1 className="text-3xl font-oswald font-bold text-[#3E1126] uppercase tracking-wide">
+              Trip Registration
+            </h1>
+            <p className="text-sm sm:text-base text-[#3E1126]/80 font-medium leading-relaxed">
+              No upcoming trips have been announced yet. Stay tuned for our next adventure!
+            </p>
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href="/previous-trips"
+                className="w-full sm:w-auto inline-flex justify-center items-center text-xs sm:text-sm font-bold font-oswald uppercase tracking-wider text-black bg-[#FCE16D] px-6 py-3 rounded-full shadow-[0_4px_14px_0_rgba(252,225,109,0.4)] hover:bg-[#FFE878] transition-all"
+              >
+                Explore Previous Trips
+              </Link>
+              <Link
+                href="/"
+                className="w-full sm:w-auto inline-flex justify-center items-center text-xs sm:text-sm font-bold font-oswald uppercase tracking-wider text-[#3E1126] bg-[#3E1126]/5 hover:bg-[#3E1126]/10 px-6 py-3 rounded-full transition-all"
+              >
+                Back to Home
+              </Link>
+            </div>
+          </div>
+        ) : !user ? (
           <div className="w-full bg-white rounded-[2rem] shadow-xl overflow-hidden relative flex flex-col border border-black/5 p-8 text-center space-y-6" data-lenis-prevent>
             <h1 className="text-3xl font-oswald font-bold text-[#3E1126] uppercase tracking-wide">
               Trip Registration

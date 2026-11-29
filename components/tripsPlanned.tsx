@@ -4,33 +4,32 @@ import React, { useState, useEffect } from "react";
 import Section from "@/components/Section";
 import TripCard, { Trip } from "@/components/trips/TripCard";
 import { Compass, Sparkles } from "lucide-react";
+import { fetchEligibleUpcomingTrips } from "@/lib/upcomingTrips";
 
 const TripsPlanned = () => {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     async function loadUpcomingTrips() {
       try {
         setLoading(true);
-        const res = await fetch("/api/trip");
-        if (res.ok) {
-          const data = await res.json();
-          const allTrips: Trip[] = data.trips || [];
-          // Use the existing canonical active trip definition
-          const active = allTrips.filter((t) => !t.isCompleted && !t.finalRosterSaved);
-          setTrips(active);
-        } else {
-          console.error("Failed to load trips from API");
+        const activeTrips = await fetchEligibleUpcomingTrips<Trip>();
+        if (active) {
+          setTrips(activeTrips);
         }
       } catch (err) {
         console.error("Error fetching trips:", err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     loadUpcomingTrips();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
