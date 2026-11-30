@@ -1,6 +1,29 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import TeamMemberCard from "./team/TeamMemberCard";
+
+function extractLatestTermMembers(list: any[]) {
+  const terms = Array.from(
+    new Set(
+      list
+        .filter((m: any) => (m.type === "council" || m.type === "dept_head") && m.term)
+        .map((m: any) => m.term)
+    )
+  ) as string[];
+
+  if (terms.length === 0) {
+    return { termTitle: "", council: [] as any[], deptHeads: [] as any[] };
+  }
+
+  terms.sort((a, b) => b.localeCompare(a));
+  const latestTerm = terms[0];
+  return {
+    termTitle: `COUNCIL (${latestTerm})`,
+    council: list.filter((m: any) => m.type === "council" && m.term === latestTerm),
+    deptHeads: list.filter((m: any) => m.type === "dept_head" && m.term === latestTerm),
+  };
+}
+
 function useFadeInOnScroll(deps: any[] = []) {
   const refs = useRef<(HTMLElement | null)[]>([]);
   useEffect(() => {
@@ -23,57 +46,38 @@ function useFadeInOnScroll(deps: any[] = []) {
 }
 
 export default function New({ members }: { members?: any[] } = {}) {
-  const [termTitle, setTermTitle] = useState("");
-  const [council, setCouncil] = useState<any[]>([]);
-  const [deptHeads, setDeptHeads] = useState<any[]>([]);
-
-  const headingRefs = useFadeInOnScroll();
-  const councilRefs = useFadeInOnScroll([council]);
-  const deptGroupRefs = useFadeInOnScroll([deptHeads]);
+  const [fetchedMembers, setFetchedMembers] = useState<any[] | null>(null);
 
   useEffect(() => {
-    function applyMembers(list: any[]) {
-      // Get all unique terms for council and dept heads
-      const terms = Array.from(
-        new Set(
-          list
-            .filter((m: any) => (m.type === "council" || m.type === "dept_head") && m.term)
-            .map((m: any) => m.term)
-        )
-      ) as string[];
-
-      if (terms.length > 0) {
-        // Sort terms descending (latest first)
-        terms.sort((a, b) => b.localeCompare(a));
-        const latestTerm = terms[0];
-
-        const currentCouncil = list.filter((m: any) => m.type === "council" && m.term === latestTerm);
-        const currentDept = list.filter((m: any) => m.type === "dept_head" && m.term === latestTerm);
-
-        setTermTitle(`COUNCIL (${latestTerm})`);
-        setCouncil(currentCouncil);
-        setDeptHeads(currentDept);
-      }
-    }
-
-    if (members !== undefined) {
-      applyMembers(members);
-      return;
-    }
+    if (members !== undefined) return;
+    let active = true;
 
     async function fetchTeam() {
       try {
         const res = await fetch("/api/team-members");
-        if (res.ok) {
+        if (res.ok && active) {
           const data = await res.json();
-          applyMembers(data.members || []);
+          setFetchedMembers(Array.isArray(data.members) ? data.members : []);
         }
       } catch (error) {
         console.error("Error fetching current council:", error);
       }
     }
     fetchTeam();
+    return () => {
+      active = false;
+    };
   }, [members]);
+
+  const effectiveMembers = members !== undefined ? members : fetchedMembers || [];
+  const { termTitle, council, deptHeads } = useMemo(
+    () => extractLatestTermMembers(effectiveMembers),
+    [effectiveMembers]
+  );
+
+  const headingRefs = useFadeInOnScroll();
+  const councilRefs = useFadeInOnScroll([council]);
+  const deptGroupRefs = useFadeInOnScroll([deptHeads]);
 
   return (
     <section className="relative pt-8 pb-14 bg-[#FFF9ED] overflow-x-clip overflow-y-visible">

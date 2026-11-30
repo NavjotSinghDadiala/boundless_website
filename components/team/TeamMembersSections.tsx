@@ -4,10 +4,16 @@ import { useEffect, useState } from "react";
 import New from "@/components/New";
 import CouncilSection from "@/components/CouncilSection";
 
-export default function TeamMembersSections() {
-  const [members, setMembers] = useState<any[]>([]);
+export default function TeamMembersSections({
+  initialMembers,
+}: {
+  initialMembers?: any[];
+} = {}) {
+  const hasInitial = Array.isArray(initialMembers) && initialMembers.length > 0;
+  const [members, setMembers] = useState<any[]>(hasInitial ? initialMembers : []);
 
   useEffect(() => {
+    if (hasInitial) return;
     let active = true;
 
     async function fetchTeamMembers() {
@@ -27,7 +33,7 @@ export default function TeamMembersSections() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasInitial]);
 
   return (
     <>

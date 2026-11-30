@@ -1,11 +1,31 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import TeamMemberCard from "./team/TeamMemberCard";
 
 interface HistoricalTermGroup {
   term: string;
   council: any[];
   deptHeads: any[];
+}
+
+function extractHistoricalGroups(list: any[]): HistoricalTermGroup[] {
+  const terms = Array.from(
+    new Set(
+      list
+        .filter((m: any) => (m.type === "council" || m.type === "dept_head") && m.term)
+        .map((m: any) => m.term)
+    )
+  ) as string[];
+
+  if (terms.length <= 1) return [];
+
+  terms.sort((a, b) => b.localeCompare(a));
+  const previousTerms = terms.slice(1);
+  return previousTerms.map((term) => ({
+    term,
+    council: list.filter((m: any) => m.type === "council" && m.term === term),
+    deptHeads: list.filter((m: any) => m.type === "dept_head" && m.term === term),
+  }));
 }
 
 function useFadeInOnScroll(deps: any[] = []) {
@@ -30,55 +50,36 @@ function useFadeInOnScroll(deps: any[] = []) {
 }
 
 export default function CouncilSection({ members }: { members?: any[] } = {}) {
-  const [historicalGroups, setHistoricalGroups] = useState<HistoricalTermGroup[]>([]);
-
-  const itemRefs = useFadeInOnScroll([historicalGroups]);
+  const [fetchedMembers, setFetchedMembers] = useState<any[] | null>(null);
 
   useEffect(() => {
-    function applyMembers(list: any[]) {
-      // Get all unique terms for council and dept heads
-      const terms = Array.from(
-        new Set(
-          list
-            .filter((m: any) => (m.type === "council" || m.type === "dept_head") && m.term)
-            .map((m: any) => m.term)
-        )
-      ) as string[];
-
-      if (terms.length > 1) {
-        // Sort terms descending (latest first)
-        terms.sort((a, b) => b.localeCompare(a));
-        // Render all previous terms (e.g., 2025-2026, 2024-2025, etc.)
-        const previousTerms = terms.slice(1);
-        const groups: HistoricalTermGroup[] = previousTerms.map((term) => ({
-          term,
-          council: list.filter((m: any) => m.type === "council" && m.term === term),
-          deptHeads: list.filter((m: any) => m.type === "dept_head" && m.term === term),
-        }));
-        setHistoricalGroups(groups);
-      } else {
-        setHistoricalGroups([]);
-      }
-    }
-
-    if (members !== undefined) {
-      applyMembers(members);
-      return;
-    }
+    if (members !== undefined) return;
+    let active = true;
 
     async function fetchTeam() {
       try {
         const res = await fetch("/api/team-members");
-        if (res.ok) {
+        if (res.ok && active) {
           const data = await res.json();
-          applyMembers(data.members || []);
+          setFetchedMembers(Array.isArray(data.members) ? data.members : []);
         }
       } catch (error) {
         console.error("Error fetching old council:", error);
       }
     }
     fetchTeam();
+    return () => {
+      active = false;
+    };
   }, [members]);
+
+  const effectiveMembers = members !== undefined ? members : fetchedMembers || [];
+  const historicalGroups = useMemo(
+    () => extractHistoricalGroups(effectiveMembers),
+    [effectiveMembers]
+  );
+
+  const itemRefs = useFadeInOnScroll([historicalGroups]);
 
   if (historicalGroups.length === 0) return null;
 

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "./animations.css";
 import TeamMembersSections from "@/components/team/TeamMembersSections";
+import { getAllTeamMembers } from "@/lib/server/teamMembers";
+
+export const dynamic = "force-dynamic";
 
 const TITLE = "Our Team & Council | Boundless";
 const DESCRIPTION =
@@ -22,17 +25,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TeamMembersPage() {
+export default async function TeamMembersPage() {
+  const initialMembers = await getAllTeamMembers();
+
   return (
     <div className="min-h-screen bg-[#FFF9ED]">
       
       <main className="pb-0">
         <div className="pt-8 pb-2">
-          <h2 className="text-center text-4xl md:text-4xl font-black mb-2 tracking-wide">
+          <h1 className="text-center text-4xl md:text-4xl font-black mb-2 tracking-wide">
             Get to Know <span className="italic font-serif text-[#6d1a2c]">Us</span>
-          </h2>
+          </h1>
         </div>
-        <TeamMembersSections />
+        <TeamMembersSections initialMembers={initialMembers} />
         
         <div>
           {/* <AmazingTeam/> */}

@@ -9,10 +9,9 @@ import {
 } from "@/lib/teamProfiles";
 import {
   CACHE_KEYS,
-  CACHE_TTLS,
-  getOrSetCacheWithMeta,
   invalidateCacheKeys,
 } from "@/lib/cache/redisCache";
+import { getAllTeamMembersWithMeta } from "@/lib/server/teamMembers";
 
 // Import local data for seeding
 import { founderDetails } from "@/data/founders";
@@ -131,42 +130,9 @@ export async function GET(req) {
       );
     }
 
-    const { data: members, cacheStatus } = await getOrSetCacheWithMeta(
-      CACHE_KEYS.TEAM_ALL,
-      CACHE_TTLS.TEAM,
-      async () => {
-        // Auto-seed if empty
-        await seedIfEmpty();
-
-        // Fetch all items for the Manage List page
-        const querySnapshot = await adminDb
-          .collection("team_members")
-          .orderBy("sortOrder", "asc")
-          .get();
-
-        const list = querySnapshot.docs.map((d) => {
-          const raw = d.data() || {};
-          return {
-            id: d.id,
-            ...raw,
-            createdAt: raw.createdAt?.toDate ? raw.createdAt.toDate().toISOString() : (raw.createdAt ?? null),
-            updatedAt: raw.updatedAt?.toDate ? raw.updatedAt.toDate().toISOString() : (raw.updatedAt ?? null),
-          };
-        });
-
-        // Sort by createdAt desc in-memory if sortOrder is equal
-        list.sort((a, b) => {
-          if (a.sortOrder !== b.sortOrder) {
-            return a.sortOrder - b.sortOrder;
-          }
-          const timeA = new Date(a.createdAt || 0).getTime();
-          const timeB = new Date(b.createdAt || 0).getTime();
-          return timeB - timeA;
-        });
-
-        return list;
-      }
-    );
+    const { members, cacheStatus } = await getAllTeamMembersWithMeta({
+      onCacheMissBeforeQuery: seedIfEmpty,
+    });
 
     return NextResponse.json(
       { members },
